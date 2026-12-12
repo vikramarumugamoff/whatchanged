@@ -40,8 +40,14 @@ React (`client`) → Express API (`server/src/routes`) → Mongoose models → M
 ### Dashboard
 ![Dashboard](docs/screenshots/dashboard.png)
 
-### Deployment incident
-![Resolved](docs/screenshots/deployment.png)
+### Services
+![Services](docs/screenshots/services.png)
+
+### Deployments
+![Deployments](docs/screenshots/deployment.png)
+
+### Incidents
+![Incidents](docs/screenshots/incident.png)
 
 ### Potential suspects
 ![Suspects](docs/screenshots/suspects.png)
