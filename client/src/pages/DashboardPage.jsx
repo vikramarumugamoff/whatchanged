@@ -15,7 +15,7 @@ function DashboardPage() {
     <>
       <PageHeader
         eyebrow="YOUR OPERATIONS, AT A GLANCE"
-        title="Good to see you, Alex"
+        title="Operations overview"
         description="Here’s what’s happening across your services today."
         action={<Link className="button button-primary" to="/deployments">＋&nbsp; New deployment</Link>}
       />
@@ -92,7 +92,6 @@ function DashboardPage() {
               <Link className="service-chip" to="/services" key={service._id}>
                 <span className="service-avatar">{service.name.slice(0, 1).toUpperCase()}</span>
                 <span><strong>{service.name}</strong><small>{service.dependsOn?.length ? `${service.dependsOn.length} dependencies` : "No dependencies"}</small></span>
-                <span className="service-health"><i /> Active</span>
               </Link>
             ))}
           </div>
