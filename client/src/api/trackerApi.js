@@ -1,13 +1,14 @@
 async function request(path, options = {}) {
   const response = await fetch(`/api/${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
   });
 
-  const data = await response.json();
+  const data = response.status === 204 ? null : await response.json();
   if (!response.ok) {
     throw new Error(data.error ?? "The request could not be completed.");
   }
@@ -15,6 +16,12 @@ async function request(path, options = {}) {
 }
 
 export const trackerApi = {
+  getCurrentUser: () => request("auth/me"),
+  register: (details) =>
+    request("auth/register", { method: "POST", body: JSON.stringify(details) }),
+  login: (credentials) =>
+    request("auth/login", { method: "POST", body: JSON.stringify(credentials) }),
+  logout: () => request("auth/logout", { method: "POST" }),
   listServices: () => request("services"),
   listDeployments: () => request("deployments"),
   listIncidents: () => request("incidents"),

@@ -1,14 +1,21 @@
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import express from "express";
+import authRouter from "./routes/auth.js";
 import deploymentsRouter from "./routes/deployments.js";
 import incidentsRouter from "./routes/incidents.js";
 import servicesRouter from "./routes/services.js";
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+  credentials: true,
+}));
 app.use(express.json({ limit: "100kb" }));
+app.use(cookieParser());
 app.get("/api/health", (_request, response) => response.json({ status: "ok" }));
+app.use("/api/auth", authRouter);
 app.use("/api/services", servicesRouter);
 app.use("/api/deployments", deploymentsRouter);
 app.use("/api/incidents", incidentsRouter);

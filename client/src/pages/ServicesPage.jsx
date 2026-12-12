@@ -1,10 +1,12 @@
 import { useState } from "react";
 import EmptyState from "../components/EmptyState.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useTracker } from "../context/TrackerContext.jsx";
 
 function ServicesPage() {
   const { records, createRecord, loading } = useTracker();
+  const { user } = useAuth();
   const [name, setName] = useState("");
   const [dependsOn, setDependsOn] = useState("");
   const [saving, setSaving] = useState(false);
@@ -27,7 +29,7 @@ function ServicesPage() {
     <>
       <PageHeader eyebrow="WORKSPACE" title="Services" description="The building blocks behind your product and the dependencies between them." />
       <div className="content-grid">
-        <section className="surface-card form-card">
+        {user.role === "admin" && <section className="surface-card form-card">
           <div className="section-heading"><div><h2>Add a service</h2><p>Register a service to connect deployments and incidents.</p></div></div>
           <form className="stacked-form" onSubmit={submit}>
             <label>Service name<input required maxLength="120" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. payments-api" /></label>
@@ -39,9 +41,9 @@ function ServicesPage() {
             </label>
             <button className="button button-primary" type="submit" disabled={saving}>{saving ? "Adding service…" : "Add service"}</button>
           </form>
-        </section>
+        </section>}
 
-        <section className="surface-card list-card">
+        <section className={`surface-card list-card${user.role !== "admin" ? " full-width" : ""}`}>
           <div className="section-heading"><div><h2>All services <span className="count-pill">{records.services.length}</span></h2><p>Your registered services and dependencies.</p></div></div>
           {records.services.length ? (
             <div className="table-wrap">

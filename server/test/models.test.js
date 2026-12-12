@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Deployment from "../src/models/Deployment.js";
 import Incident from "../src/models/Incident.js";
 import Service from "../src/models/Service.js";
+import User from "../src/models/User.js";
 
 const serviceId = new mongoose.Types.ObjectId();
 
@@ -53,4 +54,27 @@ test("Incident validates enum values and supplies status and start time defaults
   await valid.validate();
   assert.equal(valid.status, "open");
   assert.ok(valid.startedAt instanceof Date);
+});
+
+test("User validates role and excludes password hashes from JSON", async () => {
+  const user = new User({
+    displayName: "Test User",
+    email: "test@example.com",
+    passwordHash: "hashed-secret",
+  });
+  await user.validate();
+
+  const serialized = JSON.stringify(user);
+  assert.equal(serialized.includes("hashed-secret"), false);
+  assert.equal(user.toJSON().role, "user");
+});
+
+test("User rejects roles other than user or admin", async () => {
+  const user = new User({
+    displayName: "Test User",
+    email: "test@example.com",
+    passwordHash: "hashed-secret",
+    role: "superadmin",
+  });
+  await assert.rejects(user.validate(), /role/);
 });

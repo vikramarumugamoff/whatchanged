@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useTracker } from "../context/TrackerContext.jsx";
 
 const navItems = [
@@ -11,10 +12,17 @@ const navItems = [
 
 function AppShell({ children }) {
   const { records, error, refresh } = useTracker();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const pageTitle = navItems.find((item) => item.to !== "/" && pathname.startsWith(item.to))?.label
     ?? (pathname === "/" ? "Dashboard" : "Incident detail");
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <div className={`app-frame${menuOpen ? " menu-open" : ""}`}>
@@ -46,7 +54,13 @@ function AppShell({ children }) {
             </NavLink>
           ))}
         </nav>
-
+        <div className="sidebar-bottom">
+          <div className="profile">
+            <span className="avatar">{user?.displayName?.slice(0, 1).toUpperCase()}</span>
+            <span className="profile-copy">{user?.displayName}<small>{user?.role === "admin" ? "Administrator" : "Account"}</small></span>
+            <button className="logout-button" onClick={handleLogout} type="button">Log out</button>
+          </div>
+        </div>
       </aside>
 
       <div className="main-area">
