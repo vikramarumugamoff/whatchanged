@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import EmptyState from "../components/EmptyState.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useTracker } from "../context/TrackerContext.jsx";
 import { formatDate, serviceName } from "../utils/format.js";
 
 function DashboardPage() {
   const { records, loading } = useTracker();
+  const { user } = useAuth();
   const openIncidents = records.incidents.filter((incident) => incident.status !== "resolved");
   const recentDeployments = records.deployments.slice(0, 4);
   const recentIncidents = records.incidents.slice(0, 4);
@@ -16,7 +18,7 @@ function DashboardPage() {
       <PageHeader
         eyebrow="YOUR OPERATIONS, AT A GLANCE"
         title="Operations overview"
-        description="Here’s what’s happening across your services today."
+        description={`Welcome back, ${user.displayName}. Here’s what’s happening across your services today.`}
         action={<Link className="button button-primary" to="/deployments">＋&nbsp; New deployment</Link>}
       />
 

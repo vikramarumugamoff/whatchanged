@@ -1,9 +1,12 @@
 import { Router } from "express";
 import Deployment from "../models/Deployment.js";
 import Incident from "../models/Incident.js";
+import { requireAuth } from "../middleware/auth.js";
 import { buildSuspectDeploymentQuery } from "../services/suspectDeployments.js";
 
 const router = Router();
+
+router.use(requireAuth);
 
 router.get("/:id/suspects", async (request, response, next) => {
   try {

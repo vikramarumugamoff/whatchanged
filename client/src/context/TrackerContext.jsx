@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { trackerApi } from "../api/trackerApi.js";
+import { useAuth } from "./AuthContext.jsx";
 
 const TrackerContext = createContext(null);
 
 export function TrackerProvider({ children }) {
+  const { user, loading: authLoading } = useAuth();
   const [records, setRecords] = useState({
     services: [],
     deployments: [],
@@ -13,6 +15,12 @@ export function TrackerProvider({ children }) {
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
+    if (!user) {
+      setRecords({ services: [], deployments: [], incidents: [] });
+      setLoading(false);
+      setError("");
+      return;
+    }
     setLoading(true);
     try {
       const [services, deployments, incidents] = await Promise.all([
@@ -27,11 +35,11 @@ export function TrackerProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    if (!authLoading) refresh();
+  }, [authLoading, refresh]);
 
   const createRecord = useCallback(async (type, payload) => {
     setError("");
