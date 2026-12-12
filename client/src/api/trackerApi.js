@@ -24,4 +24,11 @@ export const trackerApi = {
     request("deployments", { method: "POST", body: JSON.stringify(deployment) }),
   createIncident: (incident) =>
     request("incidents", { method: "POST", body: JSON.stringify(incident) }),
+  getIncidentSuspects: (incidentId) =>
+    request(`incidents/${encodeURIComponent(incidentId)}/suspects`),
+  resolveIncident: (incidentId, cause) =>
+    request(`incidents/${encodeURIComponent(incidentId)}/resolve`, {
+      method: "PATCH",
+      body: JSON.stringify({ cause }),
+    }),
 };
